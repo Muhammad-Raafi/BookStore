@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Model untuk User (Admin & Pembeli)
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  password  String
+  role      String   @default("USER") // "ADMIN" atau "USER"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders    Order[] // Relasi ke pesanan
+}
+
+// Model untuk Kategori Buku
+model Category {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  description String?
+  books Book[]
+}
+
+// Model untuk Buku
+model Book {
+  id          Int      @id @default(autoincrement())
+  title       String
+  author      String?
+  description String?
+  price       Float
+  stock       Int      @default(0)
+  imageUrl    String?  // Untuk gambar dari internet
+  categoryId  Int
+  category    Category @relation(fields: [categoryId], references: [id])
+  createdAt   DateTime @default(now())
+
+  orderItems  OrderItem[]
+}
+
+// Model untuk Pesanan (Order)
+model Order {
+  id         Int         @id @default(autoincrement())
+  userId     Int
+  user       User        @relation(fields: [userId], references: [id])
+  totalPrice Float
+  status     String      @default("PENDING") // PENDING, PAID, DELIVERED
+  createdAt  DateTime    @default(now())
+
+  items      OrderItem[]
+}
+
+// Model untuk Item di dalam Pesanan
+model OrderItem {
+  id       Int   @id @default(autoincrement())
+  orderId  Int
+  order    Order @relation(fields: [orderId], references: [id])
+  bookId   Int
+  book     Book  @relation(fields: [bookId], references: [id])
+  quantity Int
+  price    Float // Harga saat dibeli
+}
+
+model Message {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  message   String
+  createdAt DateTime @default(now())
+}
